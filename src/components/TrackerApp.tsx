@@ -10,6 +10,7 @@ import {
 import StickerCard from './StickerCard';
 import StickerDetailModal from './StickerDetailModal';
 import FlagBlock from './FlagBlock';
+import PrintMissingDialog, { PRINT_MISSING_EVENT } from './PrintMissingDialog';
 import AlbumVersionPicker from './AlbumVersionPicker';
 import type { AlbumVersion } from './AlbumVersionPicker';
 
@@ -44,6 +45,22 @@ export default function TrackerApp() {
   const [countryFilter, setCountryFilter] = useState('all');
   const [toggling, setToggling] = useState<Set<number>>(new Set());
   const [detailNumber, setDetailNumber] = useState<number | null>(null);
+  const [printOpen, setPrintOpen] = useState(false);
+  const closePrint = useCallback(() => setPrintOpen(false), []);
+
+  // Opened from the nav menu (event) or from another page via /tracker?print=missing
+  useEffect(() => {
+    const onOpen = () => setPrintOpen(true);
+    window.addEventListener(PRINT_MISSING_EVENT, onOpen);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('print') === 'missing') {
+      setPrintOpen(true);
+      params.delete('print');
+      const qs = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
+    }
+    return () => window.removeEventListener(PRINT_MISSING_EVENT, onOpen);
+  }, []);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // ⌘K / Ctrl+K focuses search
@@ -495,6 +512,7 @@ export default function TrackerApp() {
             {(query || filter !== 'all' || countryFilter !== 'all') && (
               <button className="btn btn--ghost" onClick={handleReset}>Reset</button>
             )}
+
           </div>
         </div>
 
@@ -555,6 +573,16 @@ export default function TrackerApp() {
           onToggle={handleToggle}
         />
       )}
+
+      <PrintMissingDialog
+        open={printOpen}
+        onClose={closePrint}
+        stickers={stickers}
+        owned={owned}
+        albumVersion={albumVersion}
+        sectionFilter={countryFilter}
+        sectionLabel={SECTION_LABELS[countryFilter] || countryFilter}
+      />
     </div>
   );
 }
