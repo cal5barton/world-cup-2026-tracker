@@ -1,0 +1,51 @@
+---
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Missing Stickers</title>
+    <style>
+      body { margin: 0; background: #fff; }
+      .toolbar { position: sticky; top: 0; display: flex; gap: 10px; padding: 10px 12px; background: #f2f2f2; border-bottom: 1px solid #ccc; font-family: Arial, Helvetica, sans-serif; }
+      .toolbar button { font: inherit; font-size: 15px; padding: 8px 16px; border: 1px solid #888; border-radius: 8px; background: #fff; color: #000; }
+      .toolbar button.primary { background: #111; color: #fff; border-color: #111; }
+      #report-root { padding: 16px 0; }
+      .note { padding: 24px; font-family: Arial, Helvetica, sans-serif; }
+      @media print { .toolbar { display: none; } #report-root { padding: 0; } }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btn-print">Print / Save PDF</button>
+      <button type="button" id="btn-back">Back</button>
+    </div>
+    <div id="report-root"></div>
+  </body>
+</html>
+
+<script>
+  import { MISSING_REPORT_STORAGE_KEY } from '../utils/missing-report-html';
+
+  const root = document.getElementById('report-root')!;
+  const raw = sessionStorage.getItem(MISSING_REPORT_STORAGE_KEY);
+
+  if (raw) {
+    const { css, body } = JSON.parse(raw) as { css: string; body: string };
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    root.innerHTML = `<div class="report">${body}</div>`;
+  } else {
+    root.innerHTML = '<p class="note">No report to show. Go back to the tracker and choose Print missing.</p>';
+  }
+
+  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+  document.getElementById('btn-back')?.addEventListener('click', () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = '/tracker';
+  });
+</script>

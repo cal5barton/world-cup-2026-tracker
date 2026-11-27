@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { buildMissingReport } from '../utils/missing-report';
 import type { ReportSticker } from '../utils/missing-report';
-import { buildMissingReportHtml, printMissingReport } from '../utils/missing-report-html';
+import { buildMissingReportDocument, openMissingReport } from '../utils/missing-report-html';
 
 export const PRINT_MISSING_EVENT = 'print-missing:open';
 
@@ -33,7 +33,7 @@ export default function PrintMissingDialog({ open, onClose, stickers, owned, alb
     const only = currentOnly && sectionFilter !== 'all' ? sectionFilter : undefined;
     const report = buildMissingReport(stickers, owned, albumVersion, only);
     onClose();
-    printMissingReport(buildMissingReportHtml(report, { showNames, showCheckboxes, albumVersion }));
+    openMissingReport(buildMissingReportDocument(report, { showNames, showCheckboxes, albumVersion }));
   };
 
   return (
